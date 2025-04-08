@@ -110,4 +110,36 @@ export const bookingService = {
     const booking = mockBookings.find(b => b.verificationCode === verificationCode);
     return booking || null;
   },
+
+  // Additional methods for admin functionality
+
+  // Get all bookings (for admin)
+  getAllBookings: async (): Promise<Booking[]> => {
+    await delay(500);
+    return [...mockBookings];
+  },
+
+  // Update booking
+  updateBooking: async (id: string, data: Partial<Booking>): Promise<Booking> => {
+    await delay(500);
+    const bookingIndex = mockBookings.findIndex(b => b.id === id);
+    if (bookingIndex === -1) throw new Error("Booking not found");
+    
+    mockBookings[bookingIndex] = {
+      ...mockBookings[bookingIndex],
+      ...data
+    };
+    
+    return mockBookings[bookingIndex];
+  },
+
+  // Delete booking (for admin)
+  deleteBooking: async (id: string): Promise<boolean> => {
+    await delay(500);
+    const bookingIndex = mockBookings.findIndex(b => b.id === id);
+    if (bookingIndex === -1) return false;
+    
+    mockBookings.splice(bookingIndex, 1);
+    return true;
+  },
 };

@@ -13,7 +13,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { toast } from "sonner";
-import { Calendar, MapPin, User, Users, Ticket, Plus } from "lucide-react";
+import { Calendar, MapPin, User, Users, Ticket, Plus, Settings, FileText } from "lucide-react";
 import { Event, Artist } from "../types";
 import { eventService } from "../services/eventService";
 import { artistService } from "../services/artistService";
@@ -51,6 +51,9 @@ const AdminDashboard = () => {
     // In a real app, this would navigate to an artist creation form
   };
 
+  const totalBookings = Math.floor(events.reduce((sum, event) => sum + (event.availableSeats * 0.2), 0));
+  const pendingEvents = events.filter(e => e.status === "pending").length;
+
   return (
     <div className="animate-fade-in">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8">
@@ -59,6 +62,17 @@ const AdminDashboard = () => {
           <p className="text-gray-500 mt-1">
             Manage events, artists, and bookings
           </p>
+        </div>
+        <div className="flex flex-wrap gap-3 mt-4 md:mt-0">
+          <Button onClick={() => navigate("/admin/bookings")}>
+            <Ticket className="mr-2 h-4 w-4" /> Manage Bookings
+          </Button>
+          <Button onClick={() => navigate("/admin/artist-posts")}>
+            <FileText className="mr-2 h-4 w-4" /> Manage Artist Posts
+          </Button>
+          <Button onClick={() => navigate("/admin/events/approval")}>
+            <Settings className="mr-2 h-4 w-4" /> Event Approval
+          </Button>
         </div>
       </div>
 
@@ -116,8 +130,7 @@ const AdminDashboard = () => {
               <div>
                 <p className="text-sm text-gray-500">Total Bookings</p>
                 <p className="text-2xl font-bold">
-                  {/* Mock booking count - in a real app this would come from the API */}
-                  {Math.floor(events.reduce((sum, event) => sum + (event.availableSeats * 0.2), 0))}
+                  {totalBookings}
                 </p>
               </div>
             </div>
@@ -135,6 +148,13 @@ const AdminDashboard = () => {
           <div className="bg-white rounded-lg shadow-md overflow-hidden">
             <div className="p-4 border-b flex justify-between items-center">
               <h2 className="font-semibold">All Events</h2>
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={() => navigate("/admin/artist-posts")}
+              >
+                View All
+              </Button>
             </div>
             
             <div className="overflow-x-auto">
@@ -158,7 +178,7 @@ const AdminDashboard = () => {
                       </TableCell>
                     </TableRow>
                   ) : events.length > 0 ? (
-                    events.map((event) => (
+                    events.slice(0, 5).map((event) => (
                       <TableRow key={event.id}>
                         <TableCell className="font-medium">{event.title}</TableCell>
                         <TableCell>{event.artistName}</TableCell>

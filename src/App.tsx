@@ -12,6 +12,8 @@ import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import ArtistDashboard from "./pages/ArtistDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
+import AdminBookingsPage from "./pages/AdminBookingsPage";
+import AdminArtistPostsPage from "./pages/AdminArtistPostsPage";
 import CreateEventPage from "./pages/CreateEventPage";
 import MoviesPage from "./pages/MoviesPage";
 import TicketVerificationPage from "./pages/TicketVerificationPage";
@@ -59,6 +61,16 @@ const App = () => (
               <Route path="admin/events/approval" element={
                 <ProtectedRoute requiredRole="admin">
                   <EventApprovalPage />
+                </ProtectedRoute>
+              } />
+              <Route path="admin/bookings" element={
+                <ProtectedRoute requiredRole="admin">
+                  <AdminBookingsPage />
+                </ProtectedRoute>
+              } />
+              <Route path="admin/artist-posts" element={
+                <ProtectedRoute requiredRole="admin">
+                  <AdminArtistPostsPage />
                 </ProtectedRoute>
               } />
               <Route path="verify-tickets" element={
