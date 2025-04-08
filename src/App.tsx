@@ -13,6 +13,9 @@ import RegisterPage from "./pages/RegisterPage";
 import ArtistDashboard from "./pages/ArtistDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import CreateEventPage from "./pages/CreateEventPage";
+import MoviesPage from "./pages/MoviesPage";
+import TicketVerificationPage from "./pages/TicketVerificationPage";
+import EventApprovalPage from "./pages/EventApprovalPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import UserProfile from "./pages/UserProfile";
 import NotFound from "./pages/NotFound";
@@ -32,6 +35,7 @@ const App = () => (
               <Route path="event/:id" element={<EventDetailsPage />} />
               <Route path="login" element={<LoginPage />} />
               <Route path="register" element={<RegisterPage />} />
+              <Route path="movies" element={<MoviesPage />} />
               <Route path="profile" element={
                 <ProtectedRoute>
                   <UserProfile />
@@ -50,6 +54,16 @@ const App = () => (
               <Route path="admin" element={
                 <ProtectedRoute requiredRole="admin">
                   <AdminDashboard />
+                </ProtectedRoute>
+              } />
+              <Route path="admin/events/approval" element={
+                <ProtectedRoute requiredRole="admin">
+                  <EventApprovalPage />
+                </ProtectedRoute>
+              } />
+              <Route path="verify-tickets" element={
+                <ProtectedRoute>
+                  <TicketVerificationPage />
                 </ProtectedRoute>
               } />
             </Route>
