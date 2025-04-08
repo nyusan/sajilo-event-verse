@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { z } from "zod";
@@ -79,9 +78,17 @@ const CreateEventPage = () => {
     try {
       setIsSubmitting(true);
       
-      // Create the event
+      // Create the event with non-optional properties to match the expected type
       const createdEvent = await eventService.createEvent({
-        ...data,
+        title: data.title,
+        description: data.description,
+        imageUrl: data.imageUrl,
+        location: data.location,
+        startDate: data.startDate,
+        endDate: data.endDate,
+        availableSeats: data.availableSeats,
+        price: data.price,
+        category: data.category,
         artistId: user.id,
         artistName: user.name,
       });
