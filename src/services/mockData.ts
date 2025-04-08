@@ -1,4 +1,3 @@
-
 import { Event, Artist } from "../types";
 
 // Mock Events
@@ -17,6 +16,8 @@ export const mockEvents: Event[] = [
     artistName: "Rock Stars Band",
     category: "Music",
     createdAt: "2025-03-10T10:00:00Z",
+    status: "approved",
+    createdBy: "artist"
   },
   {
     id: "2",
@@ -32,6 +33,8 @@ export const mockEvents: Event[] = [
     artistName: "Funny Folks",
     category: "Comedy",
     createdAt: "2025-03-12T15:30:00Z",
+    status: "approved",
+    createdBy: "artist"
   },
   {
     id: "3",
@@ -47,6 +50,8 @@ export const mockEvents: Event[] = [
     artistName: "Graceful Dancers",
     category: "Dance",
     createdAt: "2025-03-15T09:15:00Z",
+    status: "approved",
+    createdBy: "artist"
   },
   {
     id: "4",
@@ -62,6 +67,8 @@ export const mockEvents: Event[] = [
     artistName: "Tech Gurus",
     category: "Technology",
     createdAt: "2025-03-18T11:45:00Z",
+    status: "approved",
+    createdBy: "artist"
   },
   {
     id: "5",
@@ -77,6 +84,8 @@ export const mockEvents: Event[] = [
     artistName: "Culinary Masters",
     category: "Food",
     createdAt: "2025-03-20T14:20:00Z",
+    status: "approved",
+    createdBy: "artist"
   },
   {
     id: "6",
@@ -92,6 +101,8 @@ export const mockEvents: Event[] = [
     artistName: "Creative Minds",
     category: "Art",
     createdAt: "2025-03-22T16:10:00Z",
+    status: "approved",
+    createdBy: "artist"
   },
 ];
 

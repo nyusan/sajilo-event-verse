@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { z } from "zod";
@@ -78,7 +79,7 @@ const CreateEventPage = () => {
     try {
       setIsSubmitting(true);
       
-      // Create the event with non-optional properties to match the expected type
+      // Create the event with all required properties including createdBy
       const createdEvent = await eventService.createEvent({
         title: data.title,
         description: data.description,
@@ -91,6 +92,7 @@ const CreateEventPage = () => {
         category: data.category,
         artistId: user.id,
         artistName: user.name,
+        createdBy: user.role === "artist" ? "artist" : "eventManager", // Set creator type based on user role
       });
       
       toast.success("Event created successfully!");

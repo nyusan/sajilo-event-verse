@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { toast } from "sonner";
-import { Movie, Dollar, CalendarCheck, Film } from "lucide-react";
+import { FileVideo, DollarSign, CalendarCheck, Film } from "lucide-react";
 import { movieService } from "../services/movieService";
 import { Movie as MovieType } from "../types";
 import { formatDate } from "../utils/dateUtils";
@@ -136,7 +136,7 @@ const MoviesPage = () => {
 
                 <div className="mb-2">
                   <div className="flex items-center mb-1">
-                    <Dollar className="mr-1 h-4 w-4 text-green-600" />
+                    <DollarSign className="mr-1 h-4 w-4 text-green-600" />
                     <div className="text-sm font-medium">
                       Rs. {movie.basePrice} <span className="text-xs text-gray-500">(+2% service charge)</span>
                     </div>
