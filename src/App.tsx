@@ -18,6 +18,7 @@ import CreateEventPage from "./pages/CreateEventPage";
 import MoviesPage from "./pages/MoviesPage";
 import TicketVerificationPage from "./pages/TicketVerificationPage";
 import EventApprovalPage from "./pages/EventApprovalPage";
+import ArtistEvents from "./pages/ArtistEvents";
 import ProtectedRoute from "./components/ProtectedRoute";
 import UserProfile from "./pages/UserProfile";
 import NotFound from "./pages/NotFound";
@@ -43,6 +44,8 @@ const App = () => (
                   <UserProfile />
                 </ProtectedRoute>
               } />
+              
+              {/* Artist Routes */}
               <Route path="artist" element={
                 <ProtectedRoute requiredRole="artist">
                   <ArtistDashboard />
@@ -53,6 +56,13 @@ const App = () => (
                   <CreateEventPage />
                 </ProtectedRoute>
               } />
+              <Route path="artist/events" element={
+                <ProtectedRoute requiredRole="artist">
+                  <ArtistEvents />
+                </ProtectedRoute>
+              } />
+              
+              {/* Admin Routes */}
               <Route path="admin" element={
                 <ProtectedRoute requiredRole="admin">
                   <AdminDashboard />

@@ -2,8 +2,10 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
-import { ClipboardCheck } from "lucide-react";
+import { ClipboardCheck, Search, SlidersHorizontal } from "lucide-react";
 import { eventService } from "../services/eventService";
 import { Event } from "../types";
 import EventApprovalCard from "../components/EventApprovalCard";
@@ -12,7 +14,18 @@ const EventApprovalPage = () => {
   const [pendingEvents, setPendingEvents] = useState<Event[]>([]);
   const [approvedEvents, setApprovedEvents] = useState<Event[]>([]);
   const [rejectedEvents, setRejectedEvents] = useState<Event[]>([]);
+  const [filteredEvents, setFilteredEvents] = useState<{
+    pending: Event[];
+    approved: Event[];
+    rejected: Event[];
+  }>({
+    pending: [],
+    approved: [],
+    rejected: [],
+  });
   const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sortBy, setSortBy] = useState("date-desc");
 
   useEffect(() => {
     const fetchEvents = async () => {
@@ -27,6 +40,13 @@ const EventApprovalPage = () => {
         setPendingEvents(pending);
         setApprovedEvents(approved);
         setRejectedEvents(rejected);
+        
+        // Initialize filtered events
+        setFilteredEvents({
+          pending,
+          approved,
+          rejected
+        });
       } catch (error) {
         console.error("Error fetching events:", error);
         toast.error("Failed to load events");
@@ -37,6 +57,52 @@ const EventApprovalPage = () => {
 
     fetchEvents();
   }, []);
+
+  useEffect(() => {
+    // Apply filtering and sorting whenever searchQuery or sortBy changes
+    const filterAndSortEvents = () => {
+      // Filter function
+      const filterBySearch = (events: Event[]) => {
+        if (!searchQuery.trim()) return events;
+        
+        return events.filter(event => 
+          event.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          event.location.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          event.artistName?.toLowerCase().includes(searchQuery.toLowerCase())
+        );
+      };
+      
+      // Sort function
+      const sortEvents = (events: Event[]) => {
+        return [...events].sort((a, b) => {
+          switch (sortBy) {
+            case "date-desc":
+              return new Date(b.startDate).getTime() - new Date(a.startDate).getTime();
+            case "date-asc":
+              return new Date(a.startDate).getTime() - new Date(b.startDate).getTime();
+            case "title-asc":
+              return a.title.localeCompare(b.title);
+            case "title-desc":
+              return b.title.localeCompare(a.title);
+            case "price-asc":
+              return a.price - b.price;
+            case "price-desc":
+              return b.price - a.price;
+            default:
+              return 0;
+          }
+        });
+      };
+      
+      setFilteredEvents({
+        pending: sortEvents(filterBySearch(pendingEvents)),
+        approved: sortEvents(filterBySearch(approvedEvents)),
+        rejected: sortEvents(filterBySearch(rejectedEvents))
+      });
+    };
+    
+    filterAndSortEvents();
+  }, [searchQuery, sortBy, pendingEvents, approvedEvents, rejectedEvents]);
 
   const handleStatusUpdate = (updatedEvent: Event) => {
     // Remove from pending
@@ -60,13 +126,41 @@ const EventApprovalPage = () => {
         </div>
       </div>
 
+      <div className="flex flex-col sm:flex-row items-center gap-4 mb-6">
+        <div className="relative w-full sm:w-auto flex-1">
+          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500" />
+          <Input
+            placeholder="Search events..."
+            className="pl-9"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <SlidersHorizontal className="h-4 w-4 text-gray-500" />
+          <Select value={sortBy} onValueChange={setSortBy}>
+            <SelectTrigger className="w-full sm:w-[200px]">
+              <SelectValue placeholder="Sort by" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="date-desc">Newest First</SelectItem>
+              <SelectItem value="date-asc">Oldest First</SelectItem>
+              <SelectItem value="title-asc">Title (A-Z)</SelectItem>
+              <SelectItem value="title-desc">Title (Z-A)</SelectItem>
+              <SelectItem value="price-asc">Price (Low to High)</SelectItem>
+              <SelectItem value="price-desc">Price (High to Low)</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
       <Tabs defaultValue="pending" className="space-y-6">
         <TabsList>
           <TabsTrigger value="pending" className="relative">
             Pending
-            {pendingEvents.length > 0 && (
+            {filteredEvents.pending.length > 0 && (
               <span className="absolute -top-1 -right-1 bg-sajilo-primary text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
-                {pendingEvents.length}
+                {filteredEvents.pending.length}
               </span>
             )}
           </TabsTrigger>
@@ -88,9 +182,9 @@ const EventApprovalPage = () => {
                 </Card>
               ))}
             </div>
-          ) : pendingEvents.length > 0 ? (
+          ) : filteredEvents.pending.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {pendingEvents.map(event => (
+              {filteredEvents.pending.map(event => (
                 <EventApprovalCard 
                   key={event.id} 
                   event={event} 
@@ -101,7 +195,9 @@ const EventApprovalPage = () => {
           ) : (
             <Card>
               <CardContent className="p-6 text-center">
-                <p className="text-gray-500">No pending events to review</p>
+                <p className="text-gray-500">
+                  {searchQuery ? "No events matching your search" : "No pending events to review"}
+                </p>
               </CardContent>
             </Card>
           )}
@@ -117,9 +213,9 @@ const EventApprovalPage = () => {
                 ))}
               </div>
             </div>
-          ) : approvedEvents.length > 0 ? (
+          ) : filteredEvents.approved.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {approvedEvents.map(event => (
+              {filteredEvents.approved.map(event => (
                 <EventApprovalCard 
                   key={event.id} 
                   event={event} 
@@ -130,7 +226,9 @@ const EventApprovalPage = () => {
           ) : (
             <Card>
               <CardContent className="p-6 text-center">
-                <p className="text-gray-500">No approved events</p>
+                <p className="text-gray-500">
+                  {searchQuery ? "No events matching your search" : "No approved events"}
+                </p>
               </CardContent>
             </Card>
           )}
@@ -146,9 +244,9 @@ const EventApprovalPage = () => {
                 ))}
               </div>
             </div>
-          ) : rejectedEvents.length > 0 ? (
+          ) : filteredEvents.rejected.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {rejectedEvents.map(event => (
+              {filteredEvents.rejected.map(event => (
                 <EventApprovalCard 
                   key={event.id} 
                   event={event} 
@@ -159,7 +257,9 @@ const EventApprovalPage = () => {
           ) : (
             <Card>
               <CardContent className="p-6 text-center">
-                <p className="text-gray-500">No rejected events</p>
+                <p className="text-gray-500">
+                  {searchQuery ? "No events matching your search" : "No rejected events"}
+                </p>
               </CardContent>
             </Card>
           )}
