@@ -10,9 +10,11 @@ import { toast } from "sonner";
 import { Calendar, Clock, MapPin, User, Users, Ticket } from "lucide-react";
 import { eventService } from "../services/eventService";
 import { bookingService } from "../services/bookingService";
+import { seatService } from "../services/seatService";
 import { Event } from "../types";
 import { useAuth } from "../contexts/AuthContext";
 import { formatDateTime, getDateRange, getTimeRange } from "../utils/dateUtils";
+import SeatLayout, { SeatType } from "../components/seating/SeatLayout";
 
 const EventDetailsPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -20,6 +22,10 @@ const EventDetailsPage = () => {
   const [loading, setLoading] = useState(true);
   const [numberOfSeats, setNumberOfSeats] = useState(1);
   const [isBooking, setIsBooking] = useState(false);
+  const [hasSeatingLayout, setHasSeatingLayout] = useState(false);
+  const [seats, setSeats] = useState<SeatType[]>([]);
+  const [selectedSeats, setSelectedSeats] = useState<SeatType[]>([]);
+  const [loadingSeats, setLoadingSeats] = useState(false);
   const { user, isAuthenticated } = useAuth();
   const navigate = useNavigate();
 
@@ -31,6 +37,17 @@ const EventDetailsPage = () => {
         setLoading(true);
         const eventData = await eventService.getEventById(id);
         setEvent(eventData);
+        
+        // Check if this event has a seating layout
+        const hasLayout = await seatService.hasSeatingLayout(id);
+        setHasSeatingLayout(hasLayout);
+        
+        if (hasLayout) {
+          setLoadingSeats(true);
+          const eventSeats = await seatService.getEventSeats(id);
+          setSeats(eventSeats);
+          setLoadingSeats(false);
+        }
       } catch (error) {
         console.error("Error fetching event:", error);
         toast.error("Failed to load event details");
@@ -42,6 +59,11 @@ const EventDetailsPage = () => {
     fetchEvent();
   }, [id]);
 
+  const handleSeatsSelected = (seats: SeatType[]) => {
+    setSelectedSeats(seats);
+    setNumberOfSeats(seats.length);
+  };
+
   const handleBooking = async () => {
     if (!isAuthenticated) {
       toast.error("Please login to book tickets");
@@ -51,21 +73,39 @@ const EventDetailsPage = () => {
 
     if (!event || !user) return;
 
-    if (numberOfSeats > event.availableSeats) {
-      toast.error(`Only ${event.availableSeats} seats available`);
-      return;
+    if (hasSeatingLayout) {
+      // Handle seating layout booking
+      if (selectedSeats.length === 0) {
+        toast.error("Please select at least one seat");
+        return;
+      }
+    } else {
+      // Handle regular booking
+      if (numberOfSeats > event.availableSeats) {
+        toast.error(`Only ${event.availableSeats} seats available`);
+        return;
+      }
     }
 
     try {
       setIsBooking(true);
       
-      // Create booking
-      await bookingService.createBooking({
+      let bookingData = {
         eventId: event.id,
         userId: user.id,
         numberOfSeats,
-        totalPrice: event.price * numberOfSeats,
-      });
+        totalPrice: hasSeatingLayout 
+          ? seatService.calculateTotalPrice(selectedSeats)
+          : event.price * numberOfSeats,
+      };
+      
+      // Create booking
+      const booking = await bookingService.createBooking(bookingData);
+      
+      // If using seat layout, book the specific seats
+      if (hasSeatingLayout && selectedSeats.length > 0) {
+        await seatService.bookSeats(event.id, selectedSeats.map(seat => seat.id));
+      }
 
       toast.success("Booking successful!");
       
@@ -182,6 +222,17 @@ const EventDetailsPage = () => {
               </li>
             </ul>
           </div>
+          
+          {hasSeatingLayout && !loadingSeats && (
+            <div>
+              <h2 className="text-xl font-bold mb-3">Seating Layout</h2>
+              <SeatLayout 
+                seats={seats} 
+                maxSelectableSeats={6} 
+                onSeatsSelected={handleSeatsSelected}
+              />
+            </div>
+          )}
         </div>
 
         {/* Booking Section */}
@@ -198,55 +249,76 @@ const EventDetailsPage = () => {
                 
                 <Separator />
                 
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Number of Seats
-                  </label>
-                  <div className="flex items-center">
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={() => setNumberOfSeats(Math.max(1, numberOfSeats - 1))}
-                      disabled={numberOfSeats <= 1}
-                    >
-                      -
-                    </Button>
-                    <Input
-                      type="number"
-                      min="1"
-                      max={event.availableSeats}
-                      value={numberOfSeats}
-                      onChange={(e) => setNumberOfSeats(parseInt(e.target.value) || 1)}
-                      className="w-16 mx-2 text-center"
-                    />
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={() => setNumberOfSeats(Math.min(event.availableSeats, numberOfSeats + 1))}
-                      disabled={numberOfSeats >= event.availableSeats}
-                    >
-                      +
-                    </Button>
+                {!hasSeatingLayout && (
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Number of Seats
+                    </label>
+                    <div className="flex items-center">
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={() => setNumberOfSeats(Math.max(1, numberOfSeats - 1))}
+                        disabled={numberOfSeats <= 1}
+                      >
+                        -
+                      </Button>
+                      <Input
+                        type="number"
+                        min="1"
+                        max={event.availableSeats}
+                        value={numberOfSeats}
+                        onChange={(e) => setNumberOfSeats(parseInt(e.target.value) || 1)}
+                        className="w-16 mx-2 text-center"
+                      />
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={() => setNumberOfSeats(Math.min(event.availableSeats, numberOfSeats + 1))}
+                        disabled={numberOfSeats >= event.availableSeats}
+                      >
+                        +
+                      </Button>
+                    </div>
                   </div>
-                </div>
+                )}
                 
                 <Separator />
                 
                 <div>
-                  <div className="flex justify-between mb-1">
-                    <span>Tickets ({numberOfSeats})</span>
-                    <span>Rs. {event.price * numberOfSeats}</span>
-                  </div>
-                  <div className="flex justify-between font-bold text-lg">
-                    <span>Total</span>
-                    <span>Rs. {event.price * numberOfSeats}</span>
-                  </div>
+                  {hasSeatingLayout ? (
+                    <>
+                      <div className="flex justify-between mb-1">
+                        <span>Selected Seats</span>
+                        <span>{selectedSeats.length}</span>
+                      </div>
+                      <div className="flex justify-between font-bold text-lg">
+                        <span>Total</span>
+                        <span>Rs. {seatService.calculateTotalPrice(selectedSeats)}</span>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="flex justify-between mb-1">
+                        <span>Tickets ({numberOfSeats})</span>
+                        <span>Rs. {event.price * numberOfSeats}</span>
+                      </div>
+                      <div className="flex justify-between font-bold text-lg">
+                        <span>Total</span>
+                        <span>Rs. {event.price * numberOfSeats}</span>
+                      </div>
+                    </>
+                  )}
                 </div>
                 
                 <Button
                   className="w-full mt-4"
                   onClick={handleBooking}
-                  disabled={isBooking || event.availableSeats === 0}
+                  disabled={
+                    isBooking || 
+                    event.availableSeats === 0 || 
+                    (hasSeatingLayout && selectedSeats.length === 0)
+                  }
                 >
                   {isBooking ? "Processing..." : event.availableSeats === 0 ? "Sold Out" : "Book Now"}
                 </Button>

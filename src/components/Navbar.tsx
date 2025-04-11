@@ -11,11 +11,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Calendar, User, Ticket } from "lucide-react";
+import { Calendar, User, Ticket, Menu, X } from "lucide-react";
+import { useState } from "react";
 
 const Navbar = () => {
   const { user, logout, isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const handleLogout = () => {
     logout();
@@ -36,6 +38,10 @@ const Navbar = () => {
     return "/profile";
   };
 
+  const toggleMenu = () => {
+    setIsMenuOpen(!isMenuOpen);
+  };
+
   return (
     <nav className="bg-white shadow-sm border-b">
       <div className="container mx-auto px-4">
@@ -48,22 +54,37 @@ const Navbar = () => {
               </span>
             </Link>
             <div className="hidden md:flex ml-10 space-x-8">
-              <Link to="/" className="nav-link text-gray-700">
+              <Link to="/" className="nav-link text-gray-700 hover:text-sajilo-primary">
                 Home
               </Link>
-              <Link to="/events" className="nav-link text-gray-700">
+              <Link to="/events" className="nav-link text-gray-700 hover:text-sajilo-primary">
                 Events
               </Link>
-              <Link to="/artists" className="nav-link text-gray-700">
+              <Link to="/artists" className="nav-link text-gray-700 hover:text-sajilo-primary">
                 Artists
               </Link>
-              <Link to="/about" className="nav-link text-gray-700">
+              <Link to="/movies" className="nav-link text-gray-700 hover:text-sajilo-primary">
+                Movies
+              </Link>
+              <Link to="/about" className="nav-link text-gray-700 hover:text-sajilo-primary">
                 About
+              </Link>
+              <Link to="/faq" className="nav-link text-gray-700 hover:text-sajilo-primary">
+                FAQ
               </Link>
             </div>
           </div>
 
-          <div className="flex items-center space-x-4">
+          <div className="md:hidden">
+            <button
+              onClick={toggleMenu}
+              className="text-gray-500 hover:text-gray-700 focus:outline-none"
+            >
+              {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+          </div>
+
+          <div className="hidden md:flex items-center space-x-4">
             {isAuthenticated ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -83,10 +104,20 @@ const Navbar = () => {
                     <span>Profile</span>
                   </DropdownMenuItem>
                   {user?.role === "artist" && (
-                    <DropdownMenuItem onClick={() => navigate("/artist/create-event")}>
-                      <Calendar className="mr-2 h-4 w-4" />
-                      <span>Create Event</span>
-                    </DropdownMenuItem>
+                    <>
+                      <DropdownMenuItem onClick={() => navigate("/artist/create-event")}>
+                        <Calendar className="mr-2 h-4 w-4" />
+                        <span>Create Event</span>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => navigate("/artist/events")}>
+                        <Calendar className="mr-2 h-4 w-4" />
+                        <span>My Events</span>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => navigate("/artist/bookings")}>
+                        <Ticket className="mr-2 h-4 w-4" />
+                        <span>Bookings</span>
+                      </DropdownMenuItem>
+                    </>
                   )}
                   <DropdownMenuItem onClick={handleLogout}>
                     Logout
@@ -111,6 +142,121 @@ const Navbar = () => {
           </div>
         </div>
       </div>
+
+      {/* Mobile menu */}
+      {isMenuOpen && (
+        <div className="md:hidden bg-white border-t">
+          <div className="py-2 px-4 space-y-2">
+            <Link 
+              to="/"
+              className="block py-2 px-4 hover:bg-gray-100 rounded"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              Home
+            </Link>
+            <Link 
+              to="/events"
+              className="block py-2 px-4 hover:bg-gray-100 rounded"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              Events
+            </Link>
+            <Link 
+              to="/artists"
+              className="block py-2 px-4 hover:bg-gray-100 rounded"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              Artists
+            </Link>
+            <Link 
+              to="/movies"
+              className="block py-2 px-4 hover:bg-gray-100 rounded"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              Movies
+            </Link>
+            <Link 
+              to="/about"
+              className="block py-2 px-4 hover:bg-gray-100 rounded"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              About
+            </Link>
+            <Link 
+              to="/faq"
+              className="block py-2 px-4 hover:bg-gray-100 rounded"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              FAQ
+            </Link>
+            
+            {isAuthenticated ? (
+              <>
+                <div className="border-t my-2"></div>
+                <Link 
+                  to={getProfileLink()}
+                  className="block py-2 px-4 hover:bg-gray-100 rounded"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  My Profile
+                </Link>
+                {user?.role === "artist" && (
+                  <>
+                    <Link 
+                      to="/artist/create-event"
+                      className="block py-2 px-4 hover:bg-gray-100 rounded"
+                      onClick={() => setIsMenuOpen(false)}
+                    >
+                      Create Event
+                    </Link>
+                    <Link 
+                      to="/artist/events"
+                      className="block py-2 px-4 hover:bg-gray-100 rounded"
+                      onClick={() => setIsMenuOpen(false)}
+                    >
+                      My Events
+                    </Link>
+                  </>
+                )}
+                <button 
+                  className="block w-full text-left py-2 px-4 hover:bg-gray-100 rounded text-red-500"
+                  onClick={() => {
+                    handleLogout();
+                    setIsMenuOpen(false);
+                  }}
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              <>
+                <div className="border-t my-2"></div>
+                <div className="px-4 py-2 flex flex-col space-y-2">
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      navigate("/login");
+                      setIsMenuOpen(false);
+                    }}
+                    className="w-full"
+                  >
+                    Login
+                  </Button>
+                  <Button
+                    onClick={() => {
+                      navigate("/register");
+                      setIsMenuOpen(false);
+                    }}
+                    className="w-full"
+                  >
+                    Sign Up
+                  </Button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
     </nav>
   );
 };

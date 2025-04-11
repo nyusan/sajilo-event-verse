@@ -7,6 +7,10 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "./contexts/AuthContext";
 import MainLayout from "./layouts/MainLayout";
 import HomePage from "./pages/HomePage";
+import EventsPage from "./pages/EventsPage";
+import ArtistsPage from "./pages/ArtistsPage";
+import AboutPage from "./pages/AboutPage";
+import FaqPage from "./pages/FaqPage";
 import EventDetailsPage from "./pages/EventDetailsPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
@@ -37,6 +41,10 @@ const App = () => (
           <Routes>
             <Route path="/" element={<MainLayout />}>
               <Route index element={<HomePage />} />
+              <Route path="events" element={<EventsPage />} />
+              <Route path="artists" element={<ArtistsPage />} />
+              <Route path="about" element={<AboutPage />} />
+              <Route path="faq" element={<FaqPage />} />
               <Route path="event/:id" element={<EventDetailsPage />} />
               <Route path="login" element={<LoginPage />} />
               <Route path="register" element={<RegisterPage />} />
