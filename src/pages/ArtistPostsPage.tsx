@@ -20,20 +20,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { formatDate } from "../utils/dateUtils";
-
-// Post type definition (would usually be in types/index.ts)
-type Post = {
-  id: string;
-  title: string;
-  content: string;
-  imageUrl: string;
-  artistId: string;
-  artistName: string;
-  createdAt: string;
-  likes: number;
-  comments: number;
-  status: 'draft' | 'published' | 'rejected';
-};
+import { Post } from "../types";
 
 // Mock post service (would usually be in a separate file)
 const mockPosts: Post[] = [
@@ -132,7 +119,7 @@ const ArtistPostsPage = () => {
     title: "",
     content: "",
     imageUrl: "",
-    status: "draft" as const
+    status: "draft" as 'draft' | 'published' | 'rejected'
   });
   
   const { user } = useAuth();
@@ -473,6 +460,7 @@ const ArtistPostsPage = () => {
                 <SelectContent>
                   <SelectItem value="draft">Draft</SelectItem>
                   <SelectItem value="published">Published</SelectItem>
+                  <SelectItem value="rejected">Rejected</SelectItem>
                 </SelectContent>
               </Select>
             </div>
