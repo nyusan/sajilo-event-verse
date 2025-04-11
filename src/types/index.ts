@@ -76,3 +76,15 @@ export type Movie = {
   basePrice: number;
 };
 
+export type Post = {
+  id: string;
+  title: string;
+  content: string;
+  imageUrl: string;
+  artistId: string;
+  artistName: string;
+  createdAt: string;
+  likes: number;
+  comments: number;
+  status: 'draft' | 'published' | 'rejected';
+};

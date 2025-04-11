@@ -7,7 +7,8 @@ import { useAuth } from "../contexts/AuthContext";
 import { 
   Bookmark, Calendar, CheckSquare, FileText, Home, 
   Settings, ShoppingBag, Ticket, Users, PenSquare,
-  BarChart, FilePlus, Layers, MessageSquare 
+  BarChart, FilePlus, Layers, MessageSquare, Calculator,
+  CreditCard, Image, Presentation
 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 
